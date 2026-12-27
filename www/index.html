@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WordVault</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+  :root {
+    --ink: #0d0d14;
+    --paper: #f7f3ee;
+    --cream: #ede8e0;
+    --gold: #c9a84c;
+    --gold-light: #f0d98a;
+    --red: #c0392b;
+    --green: #27ae60;
+    --muted: #888;
+    --card-bg: #ffffff;
+    --card-shadow: 0 4px 40px rgba(0,0,0,0.12);
+  }
+  body.dark-mode {
+    --ink: #f0ece4;
+    --paper: #141414;
+    --cream: #2a2a2a;
+    --gold: #d4aa55;
+    --muted: #888;
+    --card-bg: #1e1e1e;
+    --card-shadow: 0 4px 40px rgba(0,0,0,0.5);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(201,168,76,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 85% 80%, rgba(201,168,76,0.06) 0%, transparent 50%);
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 520px;
+  }
+
+  /* TABS */
+  .tab { display: none; }
+  .tab.active { display: block; }
+
+  /* LOGO */
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+    letter-spacing: -1px;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .logo span { color: var(--gold); }
+
+  .tagline {
+    font-size: 0.85rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  /* AUTH */
+  .auth-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: var(--card-shadow);
+    margin-top: 32px;
+  }
+  .auth-header { margin-bottom: 32px; }
+
+  .field-group { position: relative; margin-bottom: 16px; }
+  .field-group label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .field-group input {
+    width: 100%;
+    padding: 14px 18px;
+    border: 2px solid var(--cream);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    color: var(--ink);
+    background: var(--paper);
+    transition: border-color 0.2s, background 0.3s, color 0.3s;
+    outline: none;
+  }
+  .field-group input:focus { border-color: var(--gold); }
+
+  .btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--ink);
+    color: white;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  }
+  .btn-primary:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.28); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink);
+    border: 2px solid var(--cream);
+  }
+  .btn-ghost:hover { border-color: var(--gold); }
+
+  .btn-gold {
+    background: var(--gold);
+    color: white;
+    box-shadow: 0 4px 16px rgba(201,168,76,0.35);
+  }
+  .btn-gold:hover { box-shadow: 0 6px 24px rgba(201,168,76,0.45); }
+
+  .link-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: var(--muted);
+    cursor: pointer;
+    text-decoration: underline;
+    width: auto;
+  }
+  .link-btn:hover { color: var(--gold); }
+
+  /* APP */
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .icon-btn {
+    width: 42px; height: 42px;
+    border: 2px solid var(--cream);
+    background: var(--card-bg);
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.2s;
+  }
+  .icon-btn:hover { border-color: var(--gold); }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--ink);
+  }
+
+  .add-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 28px;
+  }
+
+  .add-row {
+    display: flex;
+    gap: 10px;
+  }
+  .add-row input {
+    flex: 1;
+    padding: 14px 18px;
+    border: 2px solid var(--cream);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    color: var(--ink);
+    background: var(--paper);
+    outline: none;
+    transition: border-color 0.2s, background 0.3s, color 0.3s;
+  }
+
+  /* Phase 2 tappable words */
+  .word-tap {
+    display: inline;
+    background: none;
+    border: none;
+    width: auto;
+    padding: 2px 5px;
+    margin: 0;
+    color: var(--ink);
+    font-family: 'Playfair Display', serif;
+    font-size: inherit;
+    font-weight: inherit;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background 0.15s, color 0.15s;
+    line-height: inherit;
+  }
+  .word-tap:hover { background: var(--cream); color: var(--gold); }
+  .word-tap.selected-wrong { background: rgba(192,57,43,0.15); color: var(--red); border-radius: 4px; }
+  .word-tap.selected-correct { background: rgba(39,174,96,0.15); color: var(--green); border-radius: 4px; }
+  .add-row input:focus { border-color: var(--gold); }
+  .add-row .btn { width: auto; padding: 14px 22px; flex-shrink: 0; }
+
+  #result {
+    margin-top: 12px;
+    font-size: 0.9rem;
+    color: var(--muted);
+    min-height: 20px;
+  }
+  .group-picker {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--cream);
+}
+.group-picker-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.group-picker-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.group-pill {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--cream);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.group-pill:hover { border-color: var(--gold); }
+.group-pill.selected { border-color: var(--gold); background: rgba(201,168,76,0.12); color: var(--gold); font-weight: 600; }
+.group-new-row { display: flex; gap: 8px; align-items: center; }
+.group-new-row input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 2px solid var(--cream);
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--paper);
+  outline: none;
+}
+.group-new-row input:focus { border-color: var(--gold); }
+.group-new-row .btn { width: auto; padding: 10px 16px; font-size: 0.85rem; margin: 0; }
+  /* VAULT */
+  .vault-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .study-bar {
+    background: var(--ink);
+    color: white;
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    animation: slideDown 0.3s ease;
+  }
+  @keyframes slideDown { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
+  .study-bar span { font-weight: 600; }
+  .btn-sm { padding: 10px 20px; font-size: 0.9rem; width: auto; }
+
+  /* GROUP */
+  .group-section {
+    margin-bottom: 18px;
+  }
+  .group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--cream);
+  }
+  .group-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 4px;
+    border-radius: 6px;
+    transition: background 0.15s;
+  }
+  .group-name:hover { background: var(--cream); }
+  .group-name .edit-hint {
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-weight: 400;
+    opacity: 0.7;
+  }
+  .group-count {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .group-divider {
+    height: 1px;
+    background: var(--cream);
+    margin: 18px 0 14px;
+  }
+
+  /* WORD CHIPS */
+  .chip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .word-chip {
+    position: relative;
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: var(--card-bg);
+    border: 2px solid var(--cream);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    user-select: none;
+    animation: fadeUp 0.3s ease both;
+  }
+  .word-chip:hover { transform: translateY(-2px); border-color: var(--gold); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+  .word-chip .chip-check {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--cream);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    color: white;
+    background: transparent;
+    flex-shrink: 0;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .word-chip.selected .chip-check {
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+  .word-chip.selected {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.08);
+  }
+  .word-chip .added-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+  }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+  /* WORD MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(13,13,20,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1000;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  .modal-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: fadeUp 0.25s ease;
+  }
+  .modal-word {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--ink);
+    margin-bottom: 6px;
+    word-break: break-word;
+  }
+  .modal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 16px;
+  }
+  .modal-badge .added-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .modal-def {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+  .modal-example {
+    font-size: 0.9rem;
+    font-style: italic;
+    line-height: 1.6;
+    color: var(--muted);
+    padding: 12px 14px;
+    background: var(--paper);
+    border-radius: 10px;
+    border-left: 3px solid var(--gold);
+    margin-bottom: 22px;
+  }
+  .modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .modal-actions .btn { padding: 14px; }
+  .btn-danger {
+    background: transparent;
+    color: var(--red);
+    border: 2px solid rgba(192,57,43,0.25);
+  }
+  .btn-danger:hover { border-color: var(--red); background: rgba(192,57,43,0.06); }
+
+  .word-card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    transition: transform 0.15s, box-shadow 0.15s;
+    cursor: default;
+    animation: fadeUp 0.35s ease both;
+  }
+  .word-card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,0,0,0.1); }
+
+  .word-check { flex-shrink: 0; margin-top: 3px; }
+  .word-check input[type=checkbox] {
+    width: 20px; height: 20px;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+  .word-info { flex: 1; min-width: 0; }
+  .word-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .word-def { font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
+  .del-btn {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    color: #ccc;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.2s;
+    width: auto;
+  }
+  .del-btn:hover { color: var(--red); }
+
+  /* STUDY */
+  .study-container { animation: fadeUp 0.4s ease; }
+
+  .phase-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 28px;
+  }
+  .phase-pip {
+    height: 4px;
+    flex: 1;
+    border-radius: 999px;
+    background: var(--cream);
+    transition: background 0.4s;
+  }
+  .phase-pip.done { background: var(--gold); }
+  .phase-pip.active { background: var(--ink); }
+
+  .phase-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .question-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 20px;
+  }
+
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    line-height: 1.5;
+    margin-bottom: 24px;
+    color: var(--ink);
+  }
+  .blank-marker {
+    display: inline-block;
+    border-bottom: 3px solid var(--gold);
+    color: var(--gold);
+    font-weight: 700;
+    padding: 0 8px;
+    font-style: italic;
+  }
+  .error-word-btn {
+    display: inline;
+    background: none;
+    border: none;
+    width: auto;
+    padding: 2px 6px;
+    margin: 0;
+    color: var(--red);
+    font-family: 'Playfair Display', serif;
+    font-size: inherit;
+    font-weight: 700;
+    text-decoration: underline wavy var(--red);
+    cursor: pointer;
+    transition: background 0.15s;
+    border-radius: 4px;
+  }
+  .error-word-btn:hover { background: rgba(192,57,43,0.08); }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .options-grid.single-col { grid-template-columns: 1fr; }
+
+  .opt-btn {
+    background: var(--paper);
+    color: var(--ink);
+    border: 2px solid var(--cream);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    margin: 0;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--gold); background: var(--card-bg); transform: translateY(-1px); }
+  .opt-btn.correct { background: #eafaf1; border-color: var(--green); color: var(--green); font-weight: 600; }
+  .opt-btn.wrong { background: #fdf0ef; border-color: var(--red); color: var(--red); }
+  .opt-btn:disabled { cursor: default; opacity: 0.7; transform: none; }
+
+  .feedback-msg {
+    text-align: center;
+    font-weight: 600;
+    font-size: 1.05rem;
+    margin-top: 16px;
+    min-height: 28px;
+    animation: fadeUp 0.3s ease;
+  }
+  .feedback-msg.good { color: var(--green); }
+  .feedback-msg.bad { color: var(--red); }
+
+  .progress-text {
+    font-size: 0.82rem;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 20px;
+    font-weight: 500;
+  }
+
+  /* STORY BLANKS */
+  .story-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    line-height: 1.8;
+    margin-bottom: 24px;
+    color: var(--ink);
+  }
+  .story-blank-slot {
+    display: inline-block;
+    min-width: 80px;
+    border-bottom: 3px solid var(--gold);
+    color: var(--gold);
+    font-weight: 700;
+    padding: 0 8px;
+    text-align: center;
+    font-style: italic;
+  }
+  .story-blank-slot.filled {
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  /* COMPLETE */
+  .complete-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    box-shadow: var(--card-shadow);
+    animation: fadeUp 0.5s ease;
+  }
+  .complete-card .big-emoji { font-size: 4rem; margin-bottom: 16px; }
+  .complete-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+  .complete-card p { color: var(--muted); margin-bottom: 28px; }
+
+  /* LOADING */
+  .loading-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    box-shadow: var(--card-shadow);
+  }
+  .spinner {
+    width: 48px; height: 48px;
+    border: 4px solid var(--cream);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 20px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+  }
+  .empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state p { font-size: 0.95rem; }
+  .word-example {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 8px;
+    font-style: italic;
+    line-height: 1.5;
+  }
+  .split-toggle {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.split-toggle input[type=checkbox] {
+  width: 16px; height: 16px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+.split-toggle label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- AUTH TAB -->
+  <div id="auth-tab" class="tab active">
+    <div class="logo">Word<span>Vault</span></div>
+    <div class="tagline">Your personal word collection</div>
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="section-title" id="auth-title">Welcome back</div>
+        <p style="font-size:0.9rem;color:var(--muted);" id="auth-sub">Sign in to access your vault.</p>
+      </div>
+      <div class="field-group">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="you@example.com">
+      </div>
+      <div class="field-group" id="passGroup">
+        <label>Password</label>
+        <input type="password" id="pass" placeholder="••••••••">
+      </div>
+      <div id="auth-error" style="color:var(--red);font-size:0.88rem;margin-bottom:12px;min-height:20px;"></div>
+      <button class="btn btn-primary" id="btnLoginAction">Sign In</button>
+      <button class="btn btn-ghost" id="btnReg">Create Account</button>
+      <div style="text-align:center;margin-top:16px;">
+        <button class="link-btn" id="btnForgot">Forgot password?</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP TAB -->
+  <div id="app-tab" class="tab">
+    <div class="app-header">
+      <div class="logo" style="font-size:1.8rem;">Word<span>Vault</span></div>
+      <div style="display:flex;gap:8px;">
+        <button class="icon-btn" id="toggleDark" title="Toggle theme">🌓</button>
+        <button class="icon-btn" id="btnSettings" title="API Key">🔑</button>
+        <button class="icon-btn" id="btnLogout" title="Logout" style="font-size:14px;">↩</button>
+      </div>
+    </div>
+
+    <div class="add-card">
+      <div class="section-title">Add a word</div>
+      <div class="add-row">
+        <input type="text" id="wordInput" placeholder="Enter a word(s), seperated by comma">
+        <button class="btn btn-gold btn-sm" id="btnSearch">Save</button>
+      </div>
+      <div class="split-toggle">
+        <label>
+          <input type="checkbox" id="splitSpace">
+          Split on spaces too
+        </label>
+      </div>
+      <div id="result"></div>
+      <div id="groupPicker" class="group-picker" style="display:none;"></div>
+    </div>
+
+    <div class="vault-header">
+      <div class="section-title" style="margin-bottom:0;">Your Vault</div>
+      <button class="btn btn-ghost btn-sm" id="toggleSelection">Select</button>
+    </div>
+
+    <div id="study-bar-wrapper" style="display:none;">
+      <div class="study-bar">
+        <span id="selCount">0 words selected</span>
+        <button class="btn btn-gold btn-sm" id="startStudy">Study ▶</button>
+      </div>
+    </div>
+
+    <div id="history"></div>
+  </div>
+
+  <!-- STUDY TAB -->
+  <div id="study-tab" class="tab">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:28px;">
+      <button class="icon-btn" onclick="exitStudy()" title="Exit">←</button>
+      <div class="logo" style="font-size:1.5rem;">Word<span>Vault</span></div>
+    </div>
+    <div id="quiz-content"></div>
+  </div>
+
+</div>
+
+<!-- WORD MODAL -->
+<div id="wordModal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeModal()">
+  <div class="modal-card" id="wordModalCard"></div>
+</div>
+<!-- API KEY MODAL -->
+<div id="keyModal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeKeyModal()">
+  <div class="modal-card">
+    <div class="modal-word" style="font-size:1.4rem;">Groq API Key</div>
+    <p style="font-size:0.88rem;color:var(--muted);line-height:1.5;margin-bottom:14px;">
+      Your key is stored only in this browser and never sent anywhere except Groq.
+      Get one at <a href="https://console.groq.com/keys" target="_blank" style="color:var(--gold);">console.groq.com/keys</a>.
+    </p>
+    <div class="field-group">
+      <label>Key</label>
+      <input type="password" id="groqKeyInput" placeholder="gsk_…">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="saveKey()">Save</button>
+      <button class="btn btn-ghost" onclick="closeKeyModal()">Close</button>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, query, where, orderBy, onSnapshot, serverTimestamp, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDtKgXcbzGuwm0j8qTakcMK8uG2punXJtU",
+  authDomain: "wordvault-2026.firebaseapp.com",
+  projectId: "wordvault-2026",
+  storageBucket: "wordvault-2026.firebasestorage.app",
+  messagingSenderId: "827471294186",
+  appId: "1:827471294186:web:cd5fedf503af358f2a3193"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let isSelectionMode = false;
+let selectedWords = [];
+let currentWordsData = [];
+
+// Phases
+let phase1Questions = [];
+let phase2Questions = [];
+let phase3Story = null;
+let phase1BaseSentences = {};
+
+let currentPhase = 1;
+let currentQ = 0;
+let storyAnswers = [];
+let storyFilled = 0;
+
+// Group state
+let groupsMap = {}; // name -> { name, words: [] }
+let selectedGroup = null; // persists across saves
+
+function todayGroupName() {
+  return new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+// ---- AUTH ----
+let isRegMode = false;
+let isResetMode = false;
+
+function setAuthMode(mode) {
+  // mode: 'login' | 'register' | 'reset'
+  isRegMode = mode === 'register';
+  isResetMode = mode === 'reset';
+
+  document.getElementById('auth-title').textContent =
+    isResetMode ? 'Reset password' : (isRegMode ? 'Create account' : 'Welcome back');
+  document.getElementById('auth-sub').textContent =
+    isResetMode ? 'Enter your email and we\'ll send you a reset link.'
+                : (isRegMode ? 'Start your vocabulary journey.' : 'Sign in to access your vault.');
+
+  document.getElementById('btnLoginAction').textContent =
+    isResetMode ? 'Send Reset Email' : (isRegMode ? 'Create Account' : 'Sign In');
+
+  // Hide password + register + forgot link in reset mode
+  document.getElementById('passGroup').style.display = isResetMode ? 'none' : 'block';
+  document.getElementById('btnReg').style.display = isResetMode ? 'none' : 'block';
+  document.getElementById('btnForgot').parentElement.style.display = isResetMode ? 'none' : 'block';
+
+  // Add/remove back-to-login button in reset mode
+  const existingBack = document.getElementById('btnBackToLogin');
+  if (isResetMode && !existingBack) {
+    const back = document.createElement('button');
+    back.className = 'btn btn-ghost';
+    back.id = 'btnBackToLogin';
+    back.textContent = 'Back to Sign In';
+    back.style.marginTop = '12px';
+    back.onclick = () => {
+      document.getElementById('auth-error').textContent = '';
+      setAuthMode('login');
+    };
+    document.querySelector('.auth-card').appendChild(back);
+  } else if (!isResetMode && existingBack) {
+    existingBack.remove();
+  }
+
+  document.getElementById('auth-error').textContent = '';
+}
+
+document.getElementById('btnLoginAction').onclick = async () => {
+  const e = document.getElementById('email').value.trim();
+  const p = document.getElementById('pass').value;
+  const errEl = document.getElementById('auth-error');
+  errEl.textContent = '';
+
+  if (isResetMode) {
+    if (!e) { errEl.textContent = 'Please enter your email.'; return; }
+    try {
+      await sendPasswordResetEmail(auth, e);
+      errEl.style.color = 'var(--green)';
+      errEl.textContent = '✅ Reset link sent! Check your inbox (and spam folder).';
+      setTimeout(() => {
+        errEl.style.color = 'var(--red)';
+        errEl.textContent = '';
+        setAuthMode('login');
+      }, 4000);
+    } catch (err) {
+      errEl.style.color = 'var(--red)';
+      // Don't reveal whether the account exists
+      if (err.code === 'auth/user-not-found') {
+        errEl.textContent = 'If that email is registered, a reset link has been sent.';
+      } else if (err.code === 'auth/invalid-email') {
+        errEl.textContent = 'That email address looks invalid.';
+      } else {
+        errEl.textContent = err.message;
+      }
+    }
+    return;
+  }
+
+  try {
+    if (isRegMode) await createUserWithEmailAndPassword(auth, e, p);
+    else await signInWithEmailAndPassword(auth, e, p);
+  } catch(err) { errEl.textContent = err.message; }
+};
+
+document.getElementById('btnReg').onclick = () => {
+  setAuthMode(isRegMode ? 'login' : 'register');
+};
+
+document.getElementById('btnForgot').onclick = () => {
+  setAuthMode('reset');
+};
+
+document.getElementById('btnLogout').onclick = () => signOut(auth);
+onAuthStateChanged(auth, user => {
+  if (user) { showTab('app-tab'); loadHistory(user.uid); }
+  else { showTab('auth-tab'); selectedGroup = null; renderGroupPicker(); }
+});
+
+function renderGroupPicker() {
+  const p = document.getElementById('groupPicker');
+  const groupNames = Object.keys(groupsMap);
+  const defaultName = todayGroupName();
+
+  // Keep selectedGroup valid
+  if (selectedGroup && !groupNames.includes(selectedGroup) && !p.querySelector('#newGroupName')) {
+    selectedGroup = null;
+  }
+
+  p.innerHTML = `
+    <div class="group-picker-label">Group</div>
+    <div class="group-picker-list" id="groupPickerList"></div>
+    <div class="group-new-row">
+      <input type="text" id="newGroupName" placeholder="New group name…" value="${escapeAttr(defaultName)}">
+      <button class="btn btn-gold" id="btnNewGroupAdd">＋ New group</button>
+    </div>
+  `;
+  p.style.display = 'block';
+
+  const list = document.getElementById('groupPickerList');
+  if (!groupNames.length) {
+    list.innerHTML = `<span style="font-size:0.82rem;color:var(--muted);">No groups yet — create one below.</span>`;
+  } else {
+    groupNames.forEach(name => {
+      const btn = document.createElement('button');
+      btn.className = 'group-pill' + (selectedGroup === name ? ' selected' : '');
+      btn.textContent = name;
+      btn.onclick = () => {
+        selectedGroup = name;
+        renderGroupPicker();
+      };
+      list.appendChild(btn);
+    });
+  }
+
+  document.getElementById('btnNewGroupAdd').onclick = () => {
+    const name = document.getElementById('newGroupName').value.trim();
+    if (!name) return;
+    if (!groupsMap[name]) groupsMap[name] = { name, words: [] };
+    selectedGroup = name;
+    renderGroupPicker();
+  };
+}
+document.getElementById('btnSearch').onclick = async () => {
+  const raw = document.getElementById('wordInput').value.trim();
+  if (!raw) return;
+  const r = document.getElementById('result');
+
+  if (!selectedGroup) {
+    r.innerHTML = '⚠️ Pick or create a group first.';
+    return;
+  }
+
+  // Split on commas and newlines, trim, drop empties, dedupe
+  const splitSpace = document.getElementById('splitSpace').checked;
+const splitRegex = splitSpace ? /[,\s]+/ : /[,\n]+/;
+const words = [...new Set(
+  raw.split(splitRegex).map(w => w.trim()).filter(Boolean)
+)];
+  if (!words.length) return;
+
+  r.innerHTML = `⚡ Thinking… (${words.length} word${words.length !== 1 ? 's' : ''})`;
+
+  const saved = [];
+  const failed = [];
+
+  for (const word of words) {
+    try {
+      const res = await groqFetch(`Simple definition and one example sentence for the word "${word}". Format exactly: DEF: [definition] | EX: [example sentence]`);
+      const [d, e] = res.split('|');
+      await addDoc(collection(db, 'words'), {
+        uid: auth.currentUser.uid,
+        word,
+        definition: d.replace('DEF:', '').trim(),
+        example: e ? e.replace('EX:', '').trim() : '',
+        group: selectedGroup,
+        created: serverTimestamp()
+      });
+      saved.push(word);
+    } catch (err) {
+      failed.push(word);
+    }
+  }
+
+  document.getElementById('wordInput').value = '';
+
+  if (failed.length === 0) {
+    r.innerHTML = `✅ Saved ${saved.length} word${saved.length !== 1 ? 's' : ''} to “${escapeHtml(selectedGroup)}”!`;
+  } else if (saved.length === 0) {
+    r.innerHTML = `❌ Failed to save: ${escapeHtml(failed.join(', '))}`;
+  } else {
+    r.innerHTML = `✅ Saved ${saved.length} · ❌ Failed: ${escapeHtml(failed.join(', '))}`;
+  }
+  setTimeout(() => r.innerHTML = '', 3500);
+};
+
+// ---- SELECTION ----
+document.getElementById('toggleSelection').onclick = () => {
+  isSelectionMode = !isSelectionMode;
+  selectedWords = [];
+  document.getElementById('toggleSelection').textContent = isSelectionMode ? 'Cancel' : 'Select';
+  document.getElementById('study-bar-wrapper').style.display = isSelectionMode ? 'block' : 'none';
+  updateSelCount();
+  renderHistory(currentWordsData);
+};
+
+document.getElementById('startStudy').onclick = async () => {
+  if (selectedWords.length < 2) return alert('Select at least 2 words!');
+  startStudy();
+};
+
+window.handleSelect = (word, cb) => {
+  if (selectedWords.includes(word)) selectedWords = selectedWords.filter(w => w !== word);
+  else selectedWords.push(word);
+  updateSelCount();
+  // Update chip visual
+  const chip = cb.closest('.word-chip');
+  if (chip) chip.classList.toggle('selected', cb.checked);
+};
+
+function updateSelCount() {
+  document.getElementById('selCount').textContent = `${selectedWords.length} word${selectedWords.length !== 1 ? 's' : ''} selected`;
+}
+
+// ---- HISTORY ----
+function loadHistory(uid) {
+  onSnapshot(query(collection(db, 'words'), where('uid', '==', uid), orderBy('created', 'desc')), snap => {
+    currentWordsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderHistory(currentWordsData);
+  });
+}
+
+function renderHistory(data) {
+  const h = document.getElementById('history');
+  if (!data.length) {
+    h.innerHTML = `<div class="empty-state"><div class="empty-icon">📖</div><p>Your vault is empty. Add your first word above!</p></div>`;
+    return;
+  }
+
+  // Build groups from data
+  groupsMap = {};
+  data.forEach(d => {
+    const g = d.group || 'Ungrouped';
+    if (!groupsMap[g]) groupsMap[g] = { name: g, words: [] };
+    groupsMap[g].words.push(d);
+  });
+
+  const groupNames = Object.keys(groupsMap);
+  let html = '';
+  groupNames.forEach((gname, gi) => {
+    const group = groupsMap[gname];
+    // Sort words in group by created desc already (data order)
+    html += `<div class="group-section">`;
+    html += `
+      <div class="group-header">
+        <span class="group-name" onclick="renameGroup('${escapeAttr(gname)}')">
+          ${escapeHtml(gname)}
+          <span class="edit-hint">✎</span>
+        </span>
+        <span class="group-count">${group.words.length} word${group.words.length !== 1 ? 's' : ''}</span>
+      </div>
+    `;
+    html += `<div class="chip-wrap">`;
+    group.words.forEach((d, i) => {
+      const isSel = selectedWords.includes(d.word);
+      html += `
+        <div class="word-chip ${isSel ? 'selected' : ''}" onclick="openWordModal('${d.id}')" style="animation-delay:${i * 0.03}s">
+          ${isSelectionMode ? `<input type="checkbox" class="chip-check" ${isSel ? 'checked' : ''} onclick="event.stopPropagation(); handleSelect('${escapeAttr(d.word)}', this)">` : ''}
+          ${escapeHtml(d.word)}
+          <span class="added-dot" title="In vault"></span>
+        </div>
+      `;
+    });
+    html += `</div>`;
+    if (gi < groupNames.length - 1) html += `<div class="group-divider"></div>`;
+    html += `</div>`;
+  });
+
+  h.innerHTML = html;
+  renderGroupPicker();
+
+}
+
+window.deleteWord = id => deleteDoc(doc(db, 'words', id));
+
+window.renameGroup = async (oldName) => {
+  const newName = prompt('Rename group:', oldName);
+  if (!newName || newName.trim() === '' || newName.trim() === oldName) return;
+  const trimmed = newName.trim();
+  // Update all words in this group
+  const wordsInGroup = currentWordsData.filter(w => (w.group || 'Ungrouped') === oldName);
+  for (const w of wordsInGroup) {
+    await updateDoc(doc(db, 'words', w.id), { group: trimmed });
+  }
+};
+
+// ---- WORD MODAL ----
+window.openWordModal = (id) => {
+  const w = currentWordsData.find(x => x.id === id);
+  if (!w) return;
+  const card = document.getElementById('wordModalCard');
+  card.innerHTML = `
+    <div class="modal-word">${escapeHtml(w.word)}</div>
+    <div class="modal-badge"><span class="added-dot"></span> Added to vault · ${escapeHtml(w.group || 'Ungrouped')}</div>
+    <div class="modal-def">${escapeHtml(w.definition || '')}</div>
+    ${w.example ? `<div class="modal-example">💡 ${escapeHtml(w.example)}</div>` : '<div style="height:8px;"></div>'}
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="closeModal()">Close</button>
+      <button class="btn btn-danger" onclick="removeFromModal('${w.id}')">Remove from vault</button>
+    </div>
+  `;
+  document.getElementById('wordModal').style.display = 'flex';
+};
+
+window.closeModal = () => {
+  document.getElementById('wordModal').style.display = 'none';
+};
+
+window.removeFromModal = async (id) => {
+  await deleteDoc(doc(db, 'words', id));
+  closeModal();
+};
+
+// ---- THEME ----
+document.getElementById('toggleDark').onclick = () => document.body.classList.toggle('dark-mode');
+
+// ---- STUDY ----
+async function startStudy() {
+  showTab('study-tab');
+  const area = document.getElementById('quiz-content');
+  area.innerHTML = `<div class="loading-card"><div class="spinner"></div><p style="color:var(--muted);font-weight:500;">Generating your study session…</p></div>`;
+
+  const wordCount = selectedWords.length;
+
+  try {
+    phase1Questions = [];
+    phase2Questions = [];
+    phase3Story = null;
+    phase1BaseSentences = {};
+
+    const p1Promises = selectedWords.map(async (w) => {
+      const res = await groqFetch(
+        `Write one simple, grammatically correct English sentence that naturally uses the word "${w}". Return ONLY the sentence, with no quotes or extra commentary.`
+      );
+      const line = res.split('\n').find(l => l.trim());
+      if (!line) return;
+      const sentence = line.trim();
+      const re = new RegExp("\\b" + escapeRegex(w) + "\\b", 'i');
+      if (!re.test(sentence)) return;
+      phase1BaseSentences[w] = sentence;
+      const sentWithBlank = sentence.replace(re, '___');
+      phase1Questions.push({ sent: sentWithBlank, correct: w, opts: [...selectedWords] });
+    });
+
+    await Promise.all(p1Promises);
+
+    selectedWords.forEach((w, i) => {
+      const wrongWord = selectedWords[(i + 1) % wordCount];
+      const baseSentence = phase1BaseSentences[w];
+      if (!baseSentence) return;
+      const re = new RegExp("\\b" + escapeRegex(w) + "\\b", 'i');
+      if (!re.test(baseSentence)) return;
+      const wrongSentence = baseSentence.replace(re, wrongWord);
+      if (!wrongSentence || wrongSentence === baseSentence) return;
+      phase2Questions.push({ sent: wrongSentence, wrongWord, correct: w });
+    });
+
+    const storyPrompt = `Write a short 3-4 sentence grammatically correct story that naturally uses ALL of these words exactly once each: ${selectedWords.join(', ')}. Use each listed word exactly once in the story with the exact same spelling as given (do NOT change tense, do NOT add suffixes, and do NOT make them plural). Return ONLY the story text, with no labels, prefixes, or extra explanation.`;
+
+    const storyRaw = await groqFetch(storyPrompt);
+
+    const storyLine = storyRaw.split('\n').find(l => l.trim());
+    if (storyLine) {
+      const storyTextRaw = storyLine.trim();
+
+      const positions = [];
+      selectedWords.forEach(w => {
+        const re = new RegExp("\\b" + escapeRegex(w) + "\\b", 'i');
+        const match = re.exec(storyTextRaw);
+        if (match) positions.push({ word: w, index: match.index });
+      });
+
+      if (positions.length) {
+        positions.sort((a, b) => a.index - b.index);
+        const answers = positions.map(p => p.word);
+
+        let storyText = storyTextRaw;
+        answers.forEach((w, i) => {
+          const re = new RegExp("\\b" + escapeRegex(w) + "\\b", 'i');
+          storyText = storyText.replace(re, `SLOT_${i}`);
+        });
+
+        phase3Story = { text: storyText, answers };
+      }
+    }
+
+    if (!phase1Questions.length && !phase2Questions.length && !phase3Story) {
+      area.innerHTML = `<div class="loading-card"><p style="color:var(--red);">Couldn't generate a study session. Try again.</p><button class="btn btn-primary" style="margin-top:16px;" onclick="exitStudy()">Go Back</button></div>`;
+      return;
+    }
+
+    if (phase1Questions.length) currentPhase = 1;
+    else if (phase2Questions.length) currentPhase = 2;
+    else currentPhase = 3;
+    currentQ = 0;
+    renderPhase();
+  } catch(err) {
+    area.innerHTML = `<div class="loading-card"><p style="color:var(--red);">Error: ${err.message}</p><button class="btn btn-primary" style="margin-top:16px;" onclick="exitStudy()">Go Back</button></div>`;
+  }
+}
+
+function parseAndRun(text) {
+  // (kept for compatibility; not used in current flow)
+}
+
+function renderPhase() {
+  if (currentPhase === 1) renderFillBlank();
+  else if (currentPhase === 2) renderFindMistake();
+  else if (currentPhase === 3) renderStory();
+  else renderComplete();
+}
+
+function phaseBar() {
+  return `<div class="phase-bar">
+    <div class="phase-pip ${currentPhase > 1 ? 'done' : currentPhase === 1 ? 'active' : ''}"></div>
+    <div class="phase-pip ${currentPhase > 2 ? 'done' : currentPhase === 2 ? 'active' : ''}"></div>
+    <div class="phase-pip ${currentPhase > 3 ? 'done' : currentPhase === 3 ? 'active' : ''}"></div>
+  </div>`;
+}
+function getGroqKey() {
+  return localStorage.getItem('groq_api_key') || '';
+}
+
+window.closeKeyModal = () => {
+  document.getElementById('keyModal').style.display = 'none';
+};
+
+window.saveKey = () => {
+  const k = document.getElementById('groqKeyInput').value.trim();
+  if (!k) return;
+  localStorage.setItem('groq_api_key', k);
+  closeKeyModal();
+  alert('Key saved.');
+};
+
+document.getElementById('btnSettings').onclick = () => {
+  document.getElementById('groqKeyInput').value = getGroqKey();
+  document.getElementById('keyModal').style.display = 'flex';
+};
+
+function renderFillBlank() {
+  const area = document.getElementById('quiz-content');
+  if (currentQ >= phase1Questions.length) {
+    currentPhase = 2; currentQ = 0; renderPhase(); return;
+  }
+  const q = phase1Questions[currentQ];
+  const displaySent = q.sent.replace('___', '<span class="blank-marker">___</span>');
+  const shuffled = shuffle([...q.opts]);
+
+  area.innerHTML = `
+    <div class="study-container">
+      ${phaseBar()}
+      <div class="phase-label">Phase 1 · Fill in the Blank</div>
+      <div class="progress-text">Question ${currentQ + 1} of ${phase1Questions.length}</div>
+      <div class="question-card">
+        <div class="question-text">${displaySent}</div>
+        <div class="options-grid ${shuffled.length <= 2 ? 'single-col' : ''}" id="opts"></div>
+        <div class="feedback-msg" id="fb"></div>
+      </div>
+    </div>`;
+
+  const grid = document.getElementById('opts');
+  shuffled.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
+    btn.onclick = () => {
+      if (opt === q.correct) {
+        grid.querySelectorAll('.opt-btn').forEach(b => { b.disabled = true; });
+        btn.classList.add('correct');
+        document.getElementById('fb').className = 'feedback-msg good';
+        document.getElementById('fb').textContent = '✓ Correct!';
+        setTimeout(() => { currentQ++; renderFillBlank(); }, 900);
+      } else {
+        btn.classList.add('wrong');
+        document.getElementById('fb').className = 'feedback-msg bad';
+        document.getElementById('fb').textContent = '✗ Try again!';
+        setTimeout(() => {
+          btn.classList.remove('wrong');
+          btn.disabled = true;
+          document.getElementById('fb').textContent = '';
+        }, 800);
+      }
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function renderFindMistake() {
+  const area = document.getElementById('quiz-content');
+  if (currentQ >= phase2Questions.length) {
+    currentPhase = 3; currentQ = 0; renderPhase(); return;
+  }
+  const q = phase2Questions[currentQ];
+  const qIndex = currentQ;
+
+  const tokenized = q.sent.split(/(\b[a-zA-Z']+\b)/g).map(tok => {
+    if (/^[a-zA-Z']+$/.test(tok)) {
+      const safeTok = tok.replace(/'/g, "\\'");
+      return `<button class="word-tap" onclick="handleWordTap(this,'${safeTok}',${qIndex})">${tok}</button>`;
+    }
+    return tok;
+  }).join('');
+
+  area.innerHTML = `
+    <div class="study-container">
+      ${phaseBar()}
+      <div class="phase-label">Phase 2 · Find the Mistake</div>
+      <div class="progress-text">Question ${currentQ + 1} of ${phase2Questions.length}</div>
+      <div class="question-card">
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px;">One word doesn't belong. Tap the wrong word!</p>
+        <div class="question-text" style="line-height:1.9;">${tokenized}</div>
+        <div id="replacement-opts" style="margin-top:20px;display:none;">
+          <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">What should replace it?</p>
+          <div class="options-grid" id="opts"></div>
+        </div>
+        <div class="feedback-msg" id="fb"></div>
+      </div>
+    </div>`;
+}
+
+window.handleWordTap = (btn, word, qIndex) => {
+  const q = phase2Questions[qIndex];
+  if (!q) return;
+  const fb = document.getElementById('fb');
+  document.querySelectorAll('.word-tap').forEach(b => b.classList.remove('selected-wrong'));
+
+  if (word.toLowerCase() === q.wrongWord.toLowerCase()) {
+    btn.classList.add('selected-wrong');
+    fb.className = 'feedback-msg good';
+    fb.textContent = '✓ Found it! Now pick the right replacement:';
+    const repBox = document.getElementById('replacement-opts');
+    repBox.style.display = 'block';
+    const grid = document.getElementById('opts');
+    grid.innerHTML = '';
+    shuffle([...selectedWords]).forEach(opt => {
+      const ob = document.createElement('button');
+      ob.className = 'opt-btn';
+      ob.textContent = opt;
+      ob.onclick = () => {
+        grid.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+        document.querySelectorAll('.word-tap').forEach(b => b.disabled = true);
+        if (opt.toLowerCase() === q.correct.toLowerCase()) {
+          ob.classList.add('correct');
+          fb.className = 'feedback-msg good';
+          fb.textContent = '✓ Correct!';
+          setTimeout(() => { currentQ++; renderFindMistake(); }, 900);
+        } else {
+          ob.classList.add('wrong');
+          grid.querySelectorAll('.opt-btn').forEach(b => { if (b.textContent.toLowerCase() === q.correct.toLowerCase()) b.classList.add('correct'); });
+          fb.className = 'feedback-msg bad';
+          fb.textContent = `✗ The correct word was "${q.correct}"`;
+          setTimeout(() => { currentQ++; renderFindMistake(); }, 1600);
+        }
+      };
+      grid.appendChild(ob);
+    });
+  } else {
+    btn.classList.add('selected-wrong');
+    fb.className = 'feedback-msg bad';
+    fb.textContent = '✗ Not the mistake — keep looking!';
+    setTimeout(() => {
+      btn.classList.remove('selected-wrong');
+      fb.textContent = '';
+    }, 900);
+  }
+};
+
+function renderStory() {
+  const area = document.getElementById('quiz-content');
+  if (!phase3Story) { renderComplete(); return; }
+
+  storyAnswers = [...phase3Story.answers];
+  storyFilled = 0;
+
+  let storyHTML = phase3Story.text;
+  storyAnswers.forEach((_, i) => {
+    storyHTML = storyHTML.replace(`SLOT_${i}`, `<span class="story-blank-slot" id="slot${i}">___</span>`);
+  });
+
+  area.innerHTML = `
+    <div class="study-container">
+      ${phaseBar()}
+      <div class="phase-label">Phase 3 · Complete the Story</div>
+      <div class="progress-text" id="storyProgress">Fill blank 1 of ${storyAnswers.length}</div>
+      <div class="question-card">
+        <div class="story-text" id="storyDisplay">${storyHTML}</div>
+        <div style="margin-top:20px;">
+          <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;" id="storyPrompt">Which word fills the highlighted blank?</p>
+          <div class="options-grid single-col" id="storyOpts"></div>
+        </div>
+        <div class="feedback-msg" id="fb"></div>
+      </div>
+    </div>`;
+
+  highlightCurrentSlot();
+  renderStoryOpts();
+}
+
+function highlightCurrentSlot() {
+  document.querySelectorAll('.story-blank-slot').forEach((el, i) => {
+    el.style.borderColor = i === storyFilled ? 'var(--gold)' : (el.classList.contains('filled') ? 'var(--green)' : 'var(--cream)');
+    el.style.color = i === storyFilled ? 'var(--gold)' : (el.classList.contains('filled') ? 'var(--green)' : 'var(--muted)');
+    el.style.fontWeight = i === storyFilled ? '700' : '400';
+  });
+}
+
+function renderStoryOpts() {
+  const container = document.getElementById('storyOpts');
+  container.innerHTML = '';
+  shuffle([...selectedWords]).forEach(w => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = w;
+    btn.onclick = () => handleStoryAnswer(w, btn);
+    container.appendChild(btn);
+  });
+}
+
+function handleStoryAnswer(word, btn) {
+  const expectedWord = storyAnswers[storyFilled];
+  const fb = document.getElementById('fb');
+
+  if (word.toLowerCase() === expectedWord.toLowerCase()) {
+    const slot = document.getElementById(`slot${storyFilled}`);
+    slot.textContent = word;
+    slot.classList.add('filled');
+    storyFilled++;
+    fb.className = 'feedback-msg good';
+    fb.textContent = '✓ Correct!';
+
+    if (storyFilled >= storyAnswers.length) {
+      document.getElementById('storyOpts').innerHTML = '';
+      document.getElementById('storyProgress').textContent = 'Story complete!';
+      fb.textContent = '🎉 All blanks filled!';
+      setTimeout(() => renderComplete(), 1500);
+    } else {
+      document.getElementById('storyProgress').textContent = `Fill blank ${storyFilled + 1} of ${storyAnswers.length}`;
+      highlightCurrentSlot();
+      setTimeout(() => { fb.textContent = ''; renderStoryOpts(); }, 600);
+    }
+  } else {
+    btn.classList.add('wrong');
+    fb.className = 'feedback-msg bad';
+    fb.textContent = '✗ Try again!';
+    setTimeout(() => {
+      btn.classList.remove('wrong');
+      btn.disabled = true;
+      fb.textContent = '';
+    }, 800);
+  }
+}
+
+function renderComplete() {
+  confetti({ particleCount: 150, spread: 80, origin: { y: 0.5 } });
+  document.getElementById('quiz-content').innerHTML = `
+    <div class="complete-card">
+      <div class="big-emoji">🏆</div>
+      <h2>Session Complete!</h2>
+      <p>You crushed all three rounds. Keep adding words to your vault and keep growing!</p>
+      <button class="btn btn-primary" onclick="exitStudy()">Back to Vault</button>
+    </div>`;
+}
+
+window.exitStudy = () => {
+  isSelectionMode = false;
+  selectedWords = [];
+  document.getElementById('toggleSelection').textContent = 'Select';
+  document.getElementById('study-bar-wrapper').style.display = 'none';
+  renderHistory(currentWordsData);
+  showTab('app-tab');
+};
+
+// ---- HELPERS ----
+function showTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function escapeHtml(str) {
+  if (str == null) return '';
+  return String(str).replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+function escapeAttr(str) {
+  if (str == null) return '';
+  return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+async function groqFetch(prompt) {
+  const key = getGroqKey();
+  if (!key) throw new Error('No Groq API key set. Click the 🔑 button to add one.');
+
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'openai/gpt-oss-120b',
+      messages: [
+        {
+          role: 'system',
+          content: 'You are a careful English tutor. Your responses must always be natural, fluent, and strictly grammatical. Prefer clear, simple sentence structures with correct subject–verb agreement and punctuation.'
+        },
+        { role: 'user', content: prompt }
+      ],
+      max_tokens: 2048
+    })
+  });
+  const data = await res.json();
+  if (!data.choices) throw new Error(JSON.stringify(data));
+  return data.choices[0].message.content;
+}
+</script>
+</body>
+</html>

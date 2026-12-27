@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">WordVault</string>
+    <string name="title_activity_main">WordVault</string>
+    <string name="package_name">com.archer.wordvault</string>
+    <string name="custom_url_scheme">com.archer.wordvault</string>
+</resources>
